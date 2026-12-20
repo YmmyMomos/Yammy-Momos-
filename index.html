@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#241713">
+<title>YmmY Momos | Fresh & Delicious</title>
+<style>
+:root{--ink:#241713;--red:#b83224;--cream:#fff8ef;--muted:#76665e;--gold:#f2bd65}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(135deg,#241713,#4a241b);color:#fff;padding:30px 18px 25px;text-align:center}
+.logo{font-size:36px;font-weight:900;letter-spacing:-1.5px}.tag{color:#f4c58c;margin-top:7px;font-size:14px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.pills span{border:1px solid #ffffff55;border-radius:30px;padding:7px 12px;font-size:12px}
+main{max-width:720px;margin:auto;padding:18px 14px 100px}
+h2{font-size:21px;margin:12px 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.notice{background:#fff0d8;border:1px solid #f0d3a7;padding:12px;border-radius:12px;font-size:13px;margin-bottom:16px}
+.category{font-size:17px;font-weight:800;margin:22px 0 10px}
+.item{background:#fff;border:1px solid #f0e5d9;border-radius:15px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;box-shadow:0 2px 8px #3b21100a}
+.item h3{font-size:15px;margin:0 0 5px}.item p{font-size:12px;color:var(--muted);margin:0}
+.prices{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.pricebtn{border:1px solid #e6c9ad;background:#fff9f1;border-radius:10px;padding:8px 10px;min-width:78px;color:var(--ink);font-weight:700;cursor:pointer}
+.pricebtn small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-bottom:3px}
+.pricebtn.selected{background:var(--red);color:#fff;border-color:var(--red)}
+.pricebtn.selected small{color:#ffe4d4}
+.panel{background:#fff;border:1px solid #eee0d3;border-radius:16px;padding:16px;margin-top:20px}
+.row{display:flex;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dfd2c7;border-radius:10px;font-size:14px;background:#fff;margin:6px 0 12px}
+label{font-size:13px;font-weight:700}
+.total{font-size:22px;font-weight:900;color:var(--red)}
+button.primary{width:100%;border:0;background:#168447;color:white;padding:15px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:11px;color:var(--muted);line-height:1.5}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+@media(max-width:440px){.item{align-items:flex-start;flex-direction:column}.prices{width:100%;justify-content:flex-start}.pricebtn{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">YmmY Momos</div>
+  <div class="tag">Hot • Fresh • Delicious</div>
+  <div class="pills"><span>Dine-in</span><span>Takeaway</span><span>Cash / UPI</span></div>
+</header>
+<main>
+  <h2>Our Menu</h2>
+  <p class="sub">Choose Half or Full plate, add to cart and order on WhatsApp.</p>
+  <div class="notice">🥟 Select a plate size for each item. Your order total will update automatically.</div>
+  <div class="category">Veg Momos</div>
+  <div id="menu"></div>
+  <div class="panel">
+    <h2 style="margin-top:0">Your Order</h2>
+    <div id="cart"><p class="hint">Your cart is empty. Select Half or Full above.</p></div>
+    <div class="row"><strong>Total</strong><span class="total" id="total">₹0</span></div>
+  </div>
+  <div class="panel">
+    <h2 style="margin-top:0">Order Details</h2>
+    <label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
+    <label for="type">Order type</label>
+    <select id="type"><option>Dine-in</option><option>Takeaway</option></select>
+    <div id="tableWrap"><label for="table">Table number (for dine-in)</label><input id="table" placeholder="Enter table number"></div>
+    <label for="payment">Payment method</label>
+    <select id="payment"><option>Cash</option><option>UPI</option></select>
+    <label for="notes">Special instructions (optional)</label>
+    <textarea id="notes" rows="2" placeholder="Less spicy, extra chutney, etc."></textarea>
+    <button class="primary" id="orderBtn" disabled>Order on WhatsApp</button>
+    <p class="hint">WhatsApp will open with your order message. Please press Send in WhatsApp to confirm your order. UPI payment details can be shared by the shop.</p>
+  </div>
+</main>
+<footer>YmmY Momos • Thank you for ordering with us!</footer>
+<script>
+const phone = "916394833494";
+const items = [
+  {id:"steam",name:"Veg Steam Momos",half:30,full:60,desc:"Classic steamed momos"},
+  {id:"fried",name:"Veg Fried Momos",half:40,full:80,desc:"Golden and crispy"},
+  {id:"paneer",name:"Paneer Momos",half:45,full:90,desc:"Delicious paneer filling"},
+  {id:"kurkure",name:"Kurkure Momos",half:50,full:100,desc:"Crunchy outside, soft inside"},
+  {id:"tandoori",name:"Tandoori Momos",half:60,full:120,desc:"Smoky, spicy tandoori flavour"},
+  {id:"chicken",name:"Chicken Momos",half:50,full:100,desc:"Juicy chicken filling"}
+];
+const cart = {};
+const menu = document.getElementById("menu");
+items.forEach(item=>{
+  const el=document.createElement("div"); el.className="item";
+  const info=document.createElement("div");
+  info.innerHTML=`<h3>${item.name}</h3><p>${item.desc}</p>`;
+  const prices=document.createElement("div"); prices.className="prices";
+  ["half","full"].forEach(size=>{
+    const b=document.createElement("button"); b.className="pricebtn"; b.type="button";
+    b.innerHTML=`<small>${size==="half"?"HALF":"FULL"}</small>₹${item[size]}`;
+    b.addEventListener("click",()=>{
+      const key=item.id+"_"+size;
+      if(cart[key]) delete cart[key]; else cart[key]={item,size,price:item[size]};
+      render();
+      prices.querySelectorAll("button").forEach((btn,i)=>btn.classList.toggle("selected",!!cart[item.id+"_"+(i===0?"half":"full")]));
+    });
+    prices.appendChild(b);
+  });
+  el.append(info,prices); menu.appendChild(el);
+});
+function render(){
+  const entries=Object.entries(cart);
+  const cartEl=document.getElementById("cart");
+  cartEl.innerHTML="";
+  if(!entries.length) cartEl.innerHTML='<p class="hint">Your cart is empty. Select Half or Full above.</p>';
+  let total=0;
+  entries.forEach(([key,v])=>{
+    total+=v.price;
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=`<span>${v.item.name} — ${v.size==="half"?"Half":"Full"}</span><strong>₹${v.price}</strong>`;
+    const remove=document.createElement("button"); remove.textContent="Remove"; remove.type="button";
+    remove.style="border:0;background:none;color:#b83224;font-size:12px;cursor:pointer";
+    remove.onclick=()=>{delete cart[key];render();document.querySelectorAll(".item").forEach((_,i)=>{const it=items[i];["half","full"].forEach(s=>{const btn=menu.children[i].querySelectorAll("button")[s==="half"?0:1];btn.classList.toggle("selected",!!cart[it.id+"_"+s]);});});};
+    row.appendChild(remove);cartEl.appendChild(row);
+  });
+  document.getElementById("total").textContent="₹"+total;
+  document.getElementById("orderBtn").disabled=!entries.length;
+}
+document.getElementById("type").addEventListener("change",e=>{
+ document.getElementById("tableWrap").style.display=e.target.value==="Dine-in"?"block":"none";
+});
+document.getElementById("orderBtn").addEventListener("click",()=>{
+ const name=document.getElementById("customer").value.trim();
+ const type=document.getElementById("type").value;
+ const table=document.getElementById("table").value.trim();
+ if(!name){alert("Please enter your name.");return;}
+ if(type==="Dine-in"&&!table){alert("Please enter your table number.");return;}
+ const lines=Object.values(cart).map(v=>`${v.item.name} (${v.size==="half"?"Half":"Full"}) - ₹${v.price}`);
+ const total=Object.values(cart).reduce((s,v)=>s+v.price,0);
+ const msg=[
+  "Hello YmmY Momos! I want to place an order.",
+  "Name: "+name,
+  "Order type: "+type,
+  ...(type==="Dine-in"?["Table: "+table]:[]),
+  "Items:",...lines,
+  "Total: ₹"+total,
+  "Payment: "+document.getElementById("payment").value,
+  "Instructions: "+(document.getElementById("notes").value.trim()||"None")
+ ].join("\n");
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
+});
+render();
+</script>
+</body>
+</html>
